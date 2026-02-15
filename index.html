@@ -182,7 +182,7 @@ function startTapMode() {
     generateTask();
 }
 
-// Android-safe continuous Voice Mode
+// Android-friendly continuous Voice Mode
 function startVoiceMode() {
     stopAllModes();
     tapMode = false;
@@ -198,7 +198,7 @@ function startVoiceMode() {
     }
 
     recognition = new SpeechRecognition();
-    recognition.continuous = true;       // try to keep it listening
+    recognition.continuous = true;
     recognition.interimResults = false;
     recognition.lang = 'en-US';
 
@@ -213,15 +213,16 @@ function startVoiceMode() {
 
     recognition.onerror = function(event) {
         console.log("Speech error:", event.error);
+        // Attempt restart on errors
+        if (gameRunning) recognition.start();
     };
 
-    // This is the key: auto-restart when recognition stops
     recognition.onend = function() {
-        if (gameRunning) {
-            recognition.start();
-        }
+        // Restart automatically on Android if game is still running
+        if (gameRunning) recognition.start();
     };
 
+    // Start recognition directly on tap
     recognition.start();
 }
 
